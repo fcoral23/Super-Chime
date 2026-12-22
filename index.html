@@ -829,7 +829,16 @@
         }
     </style><style>#v318Host{display:none!important}</style><style>.ipad-stage{height:100dvh;padding-top:10px;padding-bottom:10px}
 #floatingToastContainer,#freePctIndicator,#dmCtrBelow{display:none!important}
-.ipad-stage>aside{max-height:100%;overflow-y:auto}</style></head>
+.ipad-stage>aside{max-height:100%;overflow-y:auto}</style><style>
+.dm-std{width:220px!important;max-width:100%;height:40px!important;min-height:40px;flex:none;padding:0!important;margin-left:auto;margin-right:auto;display:flex!important;align-items:center;justify-content:center;font:700 12px 'JetBrains Mono',monospace!important;letter-spacing:.12em!important;text-transform:uppercase;white-space:nowrap;line-height:1!important}
+.side-arrow-btn{width:72px!important;height:72px!important;min-width:72px}
+.side-arrow-btn svg{width:30px!important;height:30px!important}
+.dm-modal{position:fixed;inset:0;z-index:120;background:rgba(2,8,20,.9);display:flex;align-items:center;justify-content:center}
+.dm-modal[hidden]{display:none}
+.dm-modal>div{display:flex;flex-direction:column;gap:12px;align-items:center;background:#0b2142;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:20px;width:270px;color:#fff;font:700 13px monospace;letter-spacing:.15em}
+#cfgLevel,#cfgLevel>span{display:flex;flex-direction:column;gap:12px;margin:0!important;width:100%}
+#cfgLevel>span>span{display:none}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Domino Music"><meta name="theme-color" content="#031229"></head>
 <body>
 
 <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-3" id="floatingToastContainer"></div>
@@ -952,12 +961,8 @@
 <div class="dm-ctr-row" id="dmCtrBelow" style="margin-top:6px"></div></div>
 
 <div class="flex flex-col gap-3 pb-3">
-<button aria-label="Mover izquierda" class="side-arrow-btn" id="btnLeftB" type="button">
-<svg class="w-5 h-5 fill-current" viewbox="0 0 16 16"><path d="M10.5 2.5L4.5 8l6 5.5v-11z"></path></svg>
-</button>
-<button aria-label="Mover derecha" class="side-arrow-btn" id="btnRightB" type="button">
-<svg class="w-5 h-5 fill-current" viewbox="0 0 16 16"><path d="M5.5 2.5L11.5 8l-6 5.5v-11z"></path></svg>
-</button>
+<button aria-label="Ver explicación" class="side-arrow-btn" id="btnLeftB" type="button"><svg class="fill-current" viewBox="0 0 16 16"><path d="M8 3.5l5.5 7h-11z"></path></svg></button>
+<button aria-label="Soltar ficha" class="side-arrow-btn" id="btnRightB" type="button"><svg class="fill-current" viewBox="0 0 16 16"><path d="M8 12.5l-5.5-7h11z"></path></svg></button>
 </div>
 </section>
 
@@ -997,9 +1002,7 @@
 
 <button class="skin-btn px-10 py-2 text-xs sm:text-sm font-mono-tech font-bold uppercase tracking-[0.2em]" id="mainStartResetBtn" type="button">
             Iniciar
-        </button><button class="skin-btn w-full py-2.5 px-3 text-[11px] font-mono-tech font-bold uppercase tracking-[0.12em] leading-snug" id="openSongModalBtn" type="button">
-                Seleccionar<br/>Canción
-            </button>
+        </button><button class="skin-btn w-full py-2.5 px-3 text-[11px] font-mono-tech font-bold uppercase tracking-[0.12em] leading-snug" id="openSongModalBtn" type="button">Canción</button>
 </aside>
 </main>
 
@@ -4566,9 +4569,7 @@
             }
 
             if (hasOverflowAboveRow10()) {
-                showFloatingToast(hadMatchInDrop ? 'Aún rebasa fila 10 tras match · Reinicio' : '¡Torre rebasó fila 10! Tablero despejado', 'rose');
-                state.grid = Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
-                renderLandedCells();
+                state.isResolving = false; window.dmGameOver(); return;
             }
 
             checkStage3PhaseBVictory();
@@ -4636,9 +4637,7 @@
             }
             renderLandedCells();
             if (hasOverflowAboveRow10()) {
-                showFloatingToast('¡Basura empujó torre sobre fila 10! Tablero despejado', 'rose');
-                state.grid = Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
-                renderLandedCells();
+                window.dmGameOver();
             }
         }
 
@@ -5773,12 +5772,12 @@
                 }
                 g.save(); g.translate(0, z);
                 g.setLineDash([4, 3]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.stroke(); g.setLineDash([]);
-                if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, Hb - (er && er.bg ? rowsDone * z : 0)); }
-                if (er && er.bg) { g.fillStyle = er.bg; g.fillRect(0, Hb - rowsDone * z, W, rowsDone * z); }
+                if (bg && state.config.paintMode !== 'white') { g.fillStyle = bg; g.fillRect(0, 0, W, Hb - (er && er.bg ? rowsDone * z : 0)); }
+                if (er && er.bg && state.config.paintMode !== 'white') { g.fillStyle = er.bg; g.fillRect(0, Hb - rowsDone * z, W, rowsDone * z); }
                 g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1;
                 for (let r = 0; r < RW; r++) for (let c = 0; c < C; c++) g.strokeRect(c * z + .5, r * z + .5, z - 1, z - 1);
                 if (tint) {
-                    g.fillStyle = tint === 1 ? DM_PAL.fill1 : DM_PAL.fill2;
+                    g.fillStyle = state.config.paintMode === 'white' ? 'rgba(255,255,255,.7)' : tint === 1 ? DM_PAL.fill1 : DM_PAL.fill2;
                     for (let c = 0; c < C; c++) {
                         if (er) { const top = Hb - er.from[c] * z, bot = Hb - rowsDone * z; if (bot > top) g.fillRect(c * z + 1, top, z - 2, bot - top); }
                         else g.fillRect(c * z + 1, Hb - hb[c] * z, z - 2, hb[c] * z);
@@ -5846,7 +5845,7 @@
             document.getElementById('dmNext').onclick = () => last ? closeIntro() : (dmGuidePage++, renderGuidePage());
         }
         function openIntro() { dmGuidePage = 0; document.getElementById('dmIntro').style.display = 'flex'; renderGuidePage(); }
-        function closeIntro() { clearInterval(dmDrv); document.getElementById('dmIntroBody').innerHTML = ''; document.getElementById('dmIntro').style.display = 'none'; showStageDemo(0); }
+        function closeIntro() { clearInterval(dmDrv); document.getElementById('dmIntroBody').innerHTML = ''; document.getElementById('dmIntro').style.display = 'none'; if (window.dmPaused) window.dmResume(); else showStageDemo(0); }
         const dmIntroEl = document.createElement('div');
         dmIntroEl.id = 'dmIntro'; dmIntroEl.style.display = 'none';
         dmIntroEl.innerHTML = '<div class="bg-[#0b2142] border border-white/40 rounded-xl p-4 max-w-[720px] w-full min-h-[480px] max-h-[94vh] overflow-y-auto"><div id="dmIntroBody"></div></div>';
@@ -5879,8 +5878,7 @@
                 ['SECCIÓN 4. GENERAL', [['', [['zero', 'Blancas eliminan todas las 0'], ['nums', 'Números habilitados'], ['whites', 'Fichas blancas en todas las etapas']]]]]];
             const LV = [['easy', 'Fácil'], ['mid', 'Intermedio'], ['adv', 'Avanzado']];
             const cur = k => { const r = ROWS[k]; return r.t === 'range' ? Number($(r.ctl).value) : r.t === 'toggle' ? !!c[r.key] : c[r.key]; };
-            let vals; try { vals = JSON.parse(localStorage.getItem('dm_levels')); } catch (e) { vals = null; }
-            if (!vals) { const d = {}; Object.keys(ROWS).forEach(k => { d[k] = cur(k); }); vals = { easy: { ...d }, mid: { ...d }, adv: { ...d } }; }
+            const vals = {"easy": {"erosion": 3, "warn": 6, "stack": true, "penS": 6, "penR": 2, "goal": 100, "phB": 4, "empty": false, "purge": true, "zero": true, "nums": 4, "whites": true}, "mid": {"erosion": 2, "warn": 6, "stack": false, "penS": 5, "penR": 3, "goal": 100, "phB": 3, "empty": false, "purge": true, "zero": true, "nums": 5, "whites": true}, "adv": {"erosion": 2, "warn": 6, "stack": false, "penS": 4, "penR": 4, "goal": 100, "phB": 2, "empty": false, "purge": true, "zero": true, "nums": 6, "whites": false}};
             let level; try { level = localStorage.getItem('dm_level'); } catch (e) { level = null; } if (!vals[level]) level = 'easy';
             const save = () => { try { localStorage.setItem('dm_levels', JSON.stringify(vals)); localStorage.setItem('dm_level', level); } catch (e) { } };
             const applyRow = (k, v) => {
@@ -5962,16 +5960,35 @@
  $('openSongModalBtn').onclick=()=>m.classList.add('open');
  $('closeSongModalBtn').onclick=()=>m.classList.remove('open');
  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('.track-card')){m.classList.remove('open'); if(e.target!==m) setTimeout(start,0);}});
- [['btnLeftA','btnLeft'],['btnLeftB','btnLeft'],['btnRightA','btnRight'],['btnRightB','btnRight']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
+ [['btnLeftA','btnLeft'],['btnRightA','btnRight']].forEach(([a,b])=>$(a).onclick=()=>$(b).click());
  paint();
 })();
 </script><script>
-(() => { const b=document.getElementById('cfgBox'), s=document.getElementById('paintSel');
- const lv=document.getElementById('levelBox'); while(lv.firstChild) document.getElementById('cfgLevel').append(lv.firstChild); lv.remove();
- const apply=v=>{ const o=document.getElementById('cfgPaintMode'); o.value=v; o.onchange({target:o}); s.value=v; };
- document.getElementById('cfgOpenBtn').onclick=()=>{ b.hidden=!b.hidden; };
- s.onchange=()=>{ apply(s.value); try{localStorage.setItem('dm_paint',s.value)}catch(e){} };
+(() => { const $=id=>document.getElementById(id);
+ $('cfgBox')?.remove();
+ const lv=$('levelBox'), bar=lv.firstElementChild;
+ const cfg=document.createElement('div'); cfg.className='dm-modal'; cfg.hidden=true;
+ cfg.innerHTML='<div>CONFIGURACIÓN<span id="cfgLevel"></span><button type="button" id="paintBtn" class="skin-btn"></button><button type="button" id="cfgClose" class="skin-btn">Cerrar</button></div>';
+ document.body.append(cfg); $('cfgLevel').append(bar); lv.remove();
+ const over=document.createElement('div'); over.className='dm-modal'; over.hidden=true;
+ over.innerHTML='<div>FIN DEL JUEGO<button type="button" id="overBtn" class="skin-btn">Reiniciar</button></div>'; document.body.append(over);
+ const std=()=>document.querySelectorAll('#mainStartResetBtn,#openSongModalBtn,#closeSongModalBtn,#cfgOpenBtn,#switchColorBtn,[data-lvbtn],#paintBtn,#cfgClose,#overBtn,#dmPrev,#dmNext,#dmBack').forEach(b=>b.classList.add('dm-std'));
+ const apply=v=>{ const o=$('cfgPaintMode'); o.value=v; o.onchange({target:o}); $('paintBtn').textContent='Pintado: '+(v==='white'?'blanco':'colores'); };
  let v='white'; try{v=localStorage.getItem('dm_paint')||v}catch(e){} apply(v);
+ $('paintBtn').onclick=()=>{ v=v==='white'?'color':'white'; apply(v); try{localStorage.setItem('dm_paint',v)}catch(e){} };
+ const pause=()=>{ window.dmPaused=true; audioEngine.ctx?.suspend(); };
+ window.dmResume=()=>{ window.dmPaused=false; audioEngine.ctx?.resume(); };
+ window.addEventListener('keydown',e=>{ if(window.dmPaused){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+ $('cfgOpenBtn').onclick=()=>{ pause(); cfg.hidden=false; };
+ $('cfgClose').onclick=()=>{ cfg.hidden=true; window.dmResume(); };
+ new MutationObserver(()=>{ const n=$('dmNext'); if(!n) return; std();
+   if(window.dmPaused && !$('dmBack')){ const b=document.createElement('button'); b.id='dmBack'; b.type='button'; b.className='rounded bg-white/10 text-white'; b.textContent='Regresar'; b.onclick=closeIntro; n.before(b); std(); } }).observe($('dmIntroBody'),{childList:true,subtree:true});
+ $('btnLeftB').onclick=()=>{ if(state.isGameFinished) return; pause(); openIntro(); };
+ $('btnRightB').onclick=()=>dropPieceInstant();
+ window.dmGameOver=()=>{ if(!over.hidden) return; state.isGameFinished=true; state.currentPiece=null; if(audioEngine.isPlaying) $('audioToggleBtn').click(); over.hidden=false; };
+ $('overBtn').onclick=()=>{ over.hidden=true; $('mainStartResetBtn').click(); };
+ std(); if($('dmNext')) $('dmNext').classList.add('dm-std');
+ if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
 })();
 </script></body>
 </html>

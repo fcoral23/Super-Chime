@@ -1,0 +1,2 @@
+Publique el contenido de esta carpeta en un servidor HTTPS. En el iPad: abrir la dirección en Safari > Compartir > Agregar a pantalla de inicio.
+Al actualizar archivos, cambie domino-v1 en sw.js.
