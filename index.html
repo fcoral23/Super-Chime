@@ -838,7 +838,19 @@
 .dm-modal>div{display:flex;flex-direction:column;gap:12px;align-items:center;background:#0b2142;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:20px;width:270px;color:#fff;font:700 13px monospace;letter-spacing:.15em}
 #cfgLevel,#cfgLevel>span{display:flex;flex-direction:column;gap:12px;margin:0!important;width:100%}
 #cfgLevel>span>span{display:none}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Domino Music"><meta name="theme-color" content="#031229"></head>
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Domino Music"><meta name="theme-color" content="#031229"><style>
+.ipad-stage *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.dm-white .crystal-cell-bg.mark-color-bg,body.dm-white .crystal-cell-bg.mark-color-bg.late-hot{background:#134478!important;border:1px solid rgba(255,255,255,.55)!important}
+body.dm-white .crystal-ov.mark-color>i,body.dm-white .crystal-ov.mark-color.late-hot>i{background:transparent!important}
+body.dm-white .crystal-ov.mark-color .crystal-pips .pip{background-color:#fff!important;box-shadow:none!important}
+body.dm-white.dm-s4 .crystal-ov.mark-color .crystal-pips .pip{background-color:#000!important}
+#dmIntro>div{height:min(560px,94vh)}
+#dmIntroBody{height:100%;display:flex;flex-direction:column}
+#dmIntroBody>div:last-child{margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1fr}
+#dmPrev{grid-column:1;grid-row:1;margin:0 auto 0 0!important}
+#dmBack{grid-column:2;grid-row:1}
+#dmNext{grid-column:3;grid-row:1;margin:0 0 0 auto!important}
+</style></head>
 <body>
 
 <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-full max-w-md px-3" id="floatingToastContainer"></div>
@@ -1880,9 +1892,9 @@
 
                 this.schedulerTimer = setInterval(() => {
                     if (!this.isPlaying || !this.activeTrackBus) return;
-                    const lookahead = 0.14;
+                    const lookahead = 0.3;
                     while (this.nextNoteTime < this.ctx.currentTime + lookahead) {
-                        this.scheduleStep(index, this.stepIndex, this.nextNoteTime, bus);
+                        if (this.nextNoteTime >= this.ctx.currentTime - 0.05) try { this.scheduleStep(index, this.stepIndex, this.nextNoteTime, bus); } catch (e) { console.warn(e); }
                         this.nextNoteTime += sixteenth;
                         this.stepIndex++;
                     }
@@ -2140,7 +2152,7 @@
                 } else if (this.songStage === 1) {
                     if (barStep % 8 === 0) {
                         const chord = track.chordsVerse[Math.floor(barStep / 8) % track.chordsVerse.length].map(n => n + shift);
-                        const arpNote = chord[(step / 2) % chord.length] + 12;
+                        const arpNote = chord[Math.floor(step / 2) % chord.length] + 12;
                         this.triggerRhodesNote(this.midiToFreq(arpNote), time, sixteenth * 3, 0.065, bus, -0.25);
                         this.triggerMetalBassPluck(this.midiToFreq(chord[0] - 12), time, sixteenth * 3.5, 0.14, bus);
                     }
@@ -2163,7 +2175,7 @@
                     }
                     if (step % 2 === 0) {
                         const chord = track.chordsChorus[Math.floor(barStep / 8) % track.chordsChorus.length].map(n => n + shift);
-                        const lead = chord[(step / 2) % chord.length] + 24;
+                        const lead = chord[Math.floor(step / 2) % chord.length] + 24;
                         this.triggerWarmCelesta(this.midiToFreq(lead), time, 0.25, bus);
                     }
                     if (barStep % 4 === 0) this.triggerVelvetPulse(time, bus, 0.27);
@@ -2265,7 +2277,7 @@
                     }
                     this.triggerMetalBassPluck(this.midiToFreq(chordRoot - 12), time, sixteenth * 0.9, 0.20, bus);
                     if (barStep % 2 === 0) {
-                        const soloMidi = track.soloLead[(step / 2) % track.soloLead.length] + shift;
+                        const soloMidi = track.soloLead[Math.floor(step / 2) % track.soloLead.length] + shift;
                         this.triggerScreamingLeadGuitar(this.midiToFreq(soloMidi), time, sixteenth * 1.9, bus);
                     }
                 }
@@ -2720,7 +2732,7 @@
                 } else if (this.songStage === 1) {
                     if (barStep === 0 || barStep === 6 || barStep === 10) {
                         const highNotes = [70, 72, 74, 75, 79, 82];
-                        const midi = highNotes[(step / 2) % highNotes.length] + shift;
+                        const midi = highNotes[Math.floor(step / 2) % highNotes.length] + shift;
                         this.triggerWarmCelesta(this.midiToFreq(midi), time, (Math.random() - 0.5) * 0.7, bus);
                     }
                 } else if (this.songStage === 2) {
@@ -2730,7 +2742,7 @@
                     }
                     if (barStep % 4 === 0) {
                         const highNotes = [75, 79, 82, 84, 87];
-                        this.triggerWarmCelesta(this.midiToFreq(highNotes[(step / 4) % highNotes.length] + shift), time, 0.2, bus);
+                        this.triggerWarmCelesta(this.midiToFreq(highNotes[Math.floor(step / 4) % highNotes.length] + shift), time, 0.2, bus);
                     }
                 }
             }
@@ -2765,12 +2777,12 @@
                     if (step % 8 === 0) this.triggerVelvetPulse(time, bus, 0.25);
                     if (step % 8 === 4) {
                         const high = [65, 69, 72, 74, 77];
-                        this.triggerWarmCelesta(this.midiToFreq(high[(step / 8) % high.length] + shift), time, 0, bus);
+                        this.triggerWarmCelesta(this.midiToFreq(high[Math.floor(step / 8) % high.length] + shift), time, 0, bus);
                     }
                 } else if (this.songStage === 2) {
                     if (step % 4 === 0) this.triggerVelvetPulse(time, bus, 0.34);
                     if (step % 8 === 0) {
-                        const chord = this.tracks[7].chorusBrass[(step / 8) % this.tracks[7].chorusBrass.length].map(n => n + shift);
+                        const chord = this.tracks[7].chorusBrass[Math.floor(step / 8) % this.tracks[7].chorusBrass.length].map(n => n + shift);
                         this.triggerRhodesChord(chord, time, 4.4, bus, 0.12);
                     }
                 }
@@ -4949,6 +4961,7 @@
         const specCtx = spectrumCanvas.getContext('2d');
 
         function renderSpectrumLoop() {
+            return;
             requestAnimationFrame(renderSpectrumLoop);
             const w = spectrumCanvas.width;
             const h = spectrumCanvas.height;
@@ -5637,7 +5650,8 @@
         function dmUpdateLock() {
             const c = state.config, st = state.songStage, li = st === 2 && state.stage3Phase === 'B' ? 3 : Math.min(st, 2);
             document.body.classList.toggle('dm-line-bar', c.lineStyle === 'bar'); document.body.classList.toggle('dm-line-white', c.lineStyle === 'white');
-            document.body.style.setProperty('--dm-line', c.lineStyle === 'white' ? '#ffffff' : DM_PAL.line[li]);
+            const lc = c.lineStyle === 'white' ? '#ffffff' : DM_PAL.line[li]; if (window.dmLc !== lc) document.body.style.setProperty('--dm-line', window.dmLc = lc);
+            document.body.classList.toggle('dm-s4', li === 3);
             document.getElementById('boardFrame').classList.toggle('dm-nofill', st >= 2);
             document.body.classList.toggle('dm-white', c.paintMode === 'white');
             document.body.classList.toggle('dm-cry-white', c.paintMode === 'white' && c.crystalWhiteStyle === 'white');
@@ -5728,7 +5742,7 @@
                 (st.o || []).forEach(run); if (waitOn && st.w) st.w.forEach(run);
             };
             const PIP = { 1: [4], 2: [0, 8], 3: [0, 4, 8] };
-            const pips = (cx, cy, v) => { g.fillStyle = '#fff'; (PIP[v] || []).forEach(p => { g.beginPath(); g.arc(cx + ((p % 3) - 1) * z * .25, cy + (((p / 3) | 0) - 1) * z * .25, z * .085, 0, 6.3); g.fill(); }); };
+            const pips = (cx, cy, v, col = '#fff') => { g.fillStyle = col; (PIP[v] || []).forEach(p => { g.beginPath(); g.arc(cx + ((p % 3) - 1) * z * .25, cy + (((p / 3) | 0) - 1) * z * .25, z * .085, 0, 6.3); g.fill(); }); };
             const outTxt = (txt, x, y, col, px) => { g.font = 'bold ' + px + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(txt, x, y); g.fillStyle = col; g.fillText(txt, x, y); };
             const drawTile = t => {
                 const x = t.x * z, y = t.y * z, bl = t.hlT > 0 ? .5 + .5 * Math.sin(Date.now() / 60) : 1;
@@ -5738,7 +5752,7 @@
                     g.fillStyle = '#e2e8f0'; g.fillRect(x + 1, y + 1, z - 2, z - 2); g.save(); g.beginPath(); g.rect(x + 1, y + 1, z - 2, z - 2); g.clip();
                     g.strokeStyle = '#64748b'; g.lineWidth = 2; for (let q = -z; q < z * 2; q += 7) { g.beginPath(); g.moveTo(x + q, y + z); g.lineTo(x + q + z, y); g.stroke(); } g.restore();
                 } else if (t.k === 'g') { g.fillStyle = '#475569'; g.fillRect(x + 1, y + 1, z - 2, z - 2); g.strokeStyle = '#94a3b8'; g.lineWidth = 1; g.strokeRect(x + 5, y + 5, z - 10, z - 10); }
-                else { g.fillStyle = t.k === 'r' ? DM_PAL.cryR : DM_PAL.cryA; g.fillRect(x + 1, y + 1, z - 2, z - 2); if (t.v) pips(x + z / 2, y + z / 2, t.v); }
+                else { const wm = state.config.paintMode === 'white'; g.fillStyle = wm ? '#134478' : t.k === 'r' ? DM_PAL.cryR : DM_PAL.cryA; g.fillRect(x + 1, y + 1, z - 2, z - 2); if (t.v) pips(x + z / 2, y + z / 2, t.v, wm && dmGuidePage === 3 ? '#000' : '#fff'); }
                 g.globalAlpha = 1;
             };
             const half = (x, y, left, alpha) => {
@@ -5989,6 +6003,31 @@
  $('overBtn').onclick=()=>{ over.hidden=true; $('mainStartResetBtn').click(); };
  std(); if($('dmNext')) $('dmNext').classList.add('dm-std');
  if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
+})();
+</script><script>
+(() => {
+ // flechas alineadas con los bordes internos de los recuadros
+ const align=()=>{ const [l,r]=document.querySelectorAll('.ipad-stage>aside'), a=document.getElementById('btnLeftA').parentNode, b=document.getElementById('btnLeftB').parentNode;
+  a.style.transform=b.style.transform='';
+  a.style.transform=`translateX(${l.getBoundingClientRect().right-a.getBoundingClientRect().right}px)`;
+  b.style.transform=`translateX(${r.getBoundingClientRect().left-b.getBoundingClientRect().left}px)`; };
+ addEventListener('resize',align); addEventListener('load',align); align();
+ const fx=document.getElementById('fairyFxCanvas')?.getContext('2d');
+ if(fx) Object.defineProperty(fx,'shadowBlur',{get:()=>0,set:()=>{}});
+ // audio: liberar los nodos de cada nota o efecto al terminar
+ const A=audioEngine, P=Object.getPrototypeOf(A), curves={}, curve=P.makeDistortionCurve;
+ A.makeDistortionCurve=n=>curves[n]||(curves[n]=curve.call(A,n));
+ let depth=0; const C=window.BaseAudioContext||window.AudioContext||window.webkitAudioContext;
+ const release=n=>{ (n.dmOut||[]).forEach(d=>{ if(--d.dmIn<=0 && d.dmTmp) setTimeout(()=>release(d),150); }); n.dmOut=[]; try{n.disconnect()}catch(e){} };
+ const link=AudioNode.prototype.connect;
+ AudioNode.prototype.connect=function(d,...x){ if(d instanceof AudioNode){ (this.dmOut||(this.dmOut=[])).push(d); d.dmIn=(d.dmIn||0)+1; } return link.call(this,d,...x); };
+ Object.getOwnPropertyNames(C.prototype).filter(k=>/^create(?!Buffer$|PeriodicWave)/.test(k)).forEach(k=>{ const make=C.prototype[k];
+  C.prototype[k]=function(...x){ const n=make.apply(this,x); if(depth){ n.dmTmp=true; if(n.start) n.addEventListener('ended',()=>release(n)); } return n; }; });
+ const last={};
+ Object.getOwnPropertyNames(P).filter(k=>k==='scheduleStep'||/^play.*Step$|^play(MoveClick|DropImpact|MatchDissolve|ColumnUnlock|AllColumnsOpenAchievement)$/.test(k)).forEach(k=>{
+  const own=A[k];
+  A[k]=function(...x){ if(k==='playMoveClick'||k==='playMatchDissolve'){ const now=performance.now(); if(now-(last[k]||0)<70) return; last[k]=now; }
+   depth++; try{ return own.apply(this,x); } finally{ depth--; } }; });
 })();
 </script></body>
 </html>
